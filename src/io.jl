@@ -48,6 +48,16 @@ function Base.showarg(io::IO, A::ScaledInterpolation{T}, toplevel) where {T}
     end
 end
 
+function Base.showarg(io::IO, A::MonotonicGriddedInterpolation{T}, toplevel) where {T}
+    print(io, "interpolate(")
+    _showknots(io, A.knots)
+    print(io, ", ")
+    Base.showarg(io, A.A, false)
+    print(io, ", ")
+    show(io, A.it)
+    print(io, toplevel ? ") with element type $T" : ")")
+end
+
 function Base.showarg(io::IO, A::MonotonicInterpolation{T, TCoeffs, Tel, Type, K}, toplevel) where {T, TCoeffs, Tel, Type, K}
     print(io, "interpolate(")
     _showknots(io, A.knots)
@@ -112,14 +122,17 @@ getknots(X::ScaledInterpolation)    = X.ranges
 getknots(X::GriddedInterpolation)   = X.knots
 getknots(X::AbstractExtrapolation)  = getknots(parent(X))
 getknots(X::MonotonicInterpolation) = (X.knots,)
+getknots(X::MonotonicGriddedInterpolation) = X.knots
 
 Base.show(io::IO, ::MIME{Symbol("text/plain")}, X::ScaledInterpolation)    = show_ranged(io, X, getknots(X))
 Base.show(io::IO, ::MIME{Symbol("text/plain")}, X::GriddedInterpolation)   = show_ranged(io, X, getknots(X))
 Base.show(io::IO, ::MIME{Symbol("text/plain")}, X::AbstractExtrapolation)  = show_ranged(io, X, getknots(X))
 Base.show(io::IO, ::MIME{Symbol("text/plain")}, X::MonotonicInterpolation) = show_ranged(io, X, getknots(X))
+Base.show(io::IO, ::MIME{Symbol("text/plain")}, X::MonotonicGriddedInterpolation) = show_ranged(io, X, getknots(X))
 
 # these are called by show(X)
 Base.show(io::IO, X::ScaledInterpolation)    = show_ranged(io, X, getknots(X))
 Base.show(io::IO, X::GriddedInterpolation)   = show_ranged(io, X, getknots(X))
 Base.show(io::IO, X::AbstractExtrapolation)  = show_ranged(io, X, getknots(X))
 Base.show(io::IO, X::MonotonicInterpolation) = show_ranged(io, X, getknots(X))
+Base.show(io::IO, X::MonotonicGriddedInterpolation) = show_ranged(io, X, getknots(X))

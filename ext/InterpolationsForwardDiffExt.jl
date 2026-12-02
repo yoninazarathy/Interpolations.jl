@@ -21,4 +21,11 @@ function apply_partials(dual_number::D, x::Number) where D <: ForwardDiff.Dual
 end
 apply_partials(_::Number, x::Number) = x
 
+# The exact gradient of the tensor product of 1-D monotonic interpolants (see MonotonicGriddedInterpolation)
+function Interpolations.monotonic_gridded_gradient(
+        itp::Interpolations.MonotonicGriddedInterpolation{T,N}, x::NTuple{N,Number}
+    ) where {T,N}
+    return Interpolations.SVector{N}(ForwardDiff.gradient(y -> itp(y...), collect(promote(x...))))
+end
+
 end
